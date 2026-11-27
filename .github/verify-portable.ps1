@@ -1,5 +1,9 @@
 ﻿# Uses a disposable Windows runner and stops if a user configuration already exists.
 $ErrorActionPreference = 'Stop'
+trap {
+    Write-Host ("::error file=.github/verify-portable.ps1,line={0}::{1}" -f $_.InvocationInfo.ScriptLineNumber, $_.Exception.Message)
+    exit 1
+}
 $key = 'HKCU:\Software\Bozi\App Opening'
 if ($env:GITHUB_ACTIONS -ne 'true' -or (Test-Path $key)) { throw 'Requires a clean Actions runner.' }
 $root = Join-Path $env:RUNNER_TEMP 'App Opening package test'
@@ -62,7 +66,7 @@ function Select-Fixture($window, $name) {
     $rows = @(Find-Control $window ([Windows.Automation.ControlType]::ListItem))
     foreach ($row in $rows) {
         $text = @(Find-Control $row ([Windows.Automation.ControlType]::Text)) | Where-Object { $_.Current.Name -like "$name*" }
-        if ($text) {
+        if ($text -or $row.Current.Name -like "$name*") {
             $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
             return
         }

@@ -13,7 +13,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Exercise the packaged launcher on a disposable Windows desktop
         shell: powershell
         run: ./.github/verify-portable.ps1
