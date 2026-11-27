@@ -89,7 +89,8 @@ $shortcut.Arguments = '--fixture-argument'
 $shortcut.WorkingDirectory = $media
 $shortcut.Save()
 $resolve = [AppOpening.Profiles].GetMethod('FromFile',[Reflection.BindingFlags]'NonPublic,Static')
-$resolved = $resolve.Invoke($null, @((Join-Path $root 'fixture.lnk')))
+$linkPath = [IO.Path]::Combine($root,'fixture.lnk')
+$resolved = $resolve.Invoke($null, [string[]]@($linkPath))
 if ($resolved.Exe -ne $fixtureA -or $resolved.Arguments -ne $shortcut.Arguments -or $resolved.Directory -ne $media -or $resolved.CanWatch) { throw 'Shortcut resolution mismatch.' }
 $manager = Start-Process $exe -PassThru
 $window = Wait-For 'configuration center' { Get-AppWindow $manager }
