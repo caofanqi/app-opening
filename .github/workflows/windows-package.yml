@@ -1,0 +1,19 @@
+name: Windows portable package
+on:
+  push:
+    paths:
+      - 'downloads/App-Opening-Windows-x64.zip'
+      - '.github/workflows/windows-package.yml'
+      - '.github/verify-portable.ps1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exercise the packaged launcher on a disposable Windows desktop
+        shell: powershell
+        run: ./.github/verify-portable.ps1
