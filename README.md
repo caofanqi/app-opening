@@ -9,6 +9,8 @@
 | macOS 13 及以上，Intel 或 Apple 芯片 | [Mac DMG](https://github.com/caofanqi/app-opening/raw/refs/heads/main/downloads/App-Opening-macOS-universal.dmg) | [Mac DMG](https://gitee.com/bobbycao/app-opening/raw/main/downloads/App-Opening-macOS-universal.dmg) | 打开 DMG，将 App Opening 拖到「应用程序」，再从那里打开 |
 | Windows 10 / 11 x64，.NET Framework 4.8 | [Windows 便携 ZIP](https://github.com/caofanqi/app-opening/raw/refs/heads/main/downloads/App-Opening-Windows-x64.zip) | [Windows 便携 ZIP](https://gitee.com/bobbycao/app-opening/raw/main/downloads/App-Opening-Windows-x64.zip) | 完整解压到固定目录，双击 App Opening.exe，保留旁边的 Media 文件夹 |
 
+Gitee 下载这两个大文件需要登录账号；GitHub 下载入口可以匿名使用。
+
 Mac 测试包采用本地 ad hoc 签名，尚未公证。两端试用通过后再发布首个正式 Release。[SHA256 校验清单](downloads/SHA256SUMS.txt) · [本版验证记录](docs/compatibility.md)
 
 ## 配置第一个开场
