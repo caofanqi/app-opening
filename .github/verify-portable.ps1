@@ -80,7 +80,24 @@ function Invoke-Button($rootElement, $name) {
 }
 function Wait-Window($name) {
     $condition = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,$name)
-    Wait-For $name { [Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Children,$condition) }
+    $rootElement = [Windows.Automation.AutomationElement]::RootElement
+    $ownerCondition = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty,$manager.Id)
+    try {
+        Wait-For $name {
+            foreach ($top in $rootElement.FindAll([Windows.Automation.TreeScope]::Children,$ownerCondition)) {
+                if ($top.Current.Name -eq $name) { return $top }
+                $dialog = $top.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
+                if ($dialog) { return $dialog }
+            }
+        }
+    } catch {
+        $titles = foreach ($top in $rootElement.FindAll([Windows.Automation.TreeScope]::Children,$ownerCondition)) {
+            $top.Current.Name
+            foreach ($child in @(Find-Control $top ([Windows.Automation.ControlType]::Window))) { $child.Current.Name }
+            foreach ($child in @(Find-Control $top ([Windows.Automation.ControlType]::Text))) { $child.Current.Name }
+        }
+        throw "Could not find $name in: $($titles -join ' | ')"
+    }
 }
 # Resolve a desktop shortcut using the same shell API as the file picker.
 $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $root 'fixture.lnk'))
