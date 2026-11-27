@@ -74,8 +74,9 @@ function Select-Fixture($window, $name) {
     throw "Missing row $name"
 }
 function Invoke-Button($rootElement, $name) {
-    $button = @(Find-Control $rootElement ([Windows.Automation.ControlType]::Button)) | Where-Object { $_.Current.Name -eq $name } | Select-Object -First 1
-    if (!$button) { throw "Missing button $name" }
+    $button = Wait-For "enabled button $name" {
+        @(Find-Control $rootElement ([Windows.Automation.ControlType]::Button)) | Where-Object { $_.Current.Name -eq $name -and $_.Current.IsEnabled } | Select-Object -First 1
+    }
     $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 function Wait-Window($name) {
