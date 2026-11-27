@@ -1,0 +1,2 @@
+63551908ffb76d0192f33e4e88cfd70be90b99a06549cfa9240c6e2fd3a042ac  App-Opening-macOS-universal.dmg
+d3e961a5df6ef469e8046016172ffe1877860065960d172db2415fa812037064  App-Opening-Windows-x64.zip
