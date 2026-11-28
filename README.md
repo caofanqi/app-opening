@@ -13,17 +13,44 @@ Gitee 下载这两个大文件需要登录账号；GitHub 下载入口可以匿�
 
 Mac 测试包采用本地 ad hoc 签名，尚未公证。两端试用通过后再发布首个正式 Release。[SHA256 校验清单](downloads/SHA256SUMS.txt) · [本版验证记录](docs/compatibility.md)
 
+### 一句话发给 Agent
+
+> 请帮我安装开场秀（https://github.com/caofanqi/app-opening 或 https://gitee.com/bobbycao/app-opening），根据这台电脑的系统下载 README 中对应的安装包，用同一版本的 SHA256 清单校验，安装后打开配置中心。
+
 ## 波子哥 开源 · 去支持一下
 
 开源不易，喜欢开场秀的话，欢迎关注支持一下。
 
-| 平台 | 主页 | 二维码名片 |
-| --- | --- | --- |
-| 抖音 | [波子哥 · BobbyCao](https://www.douyin.com/user/MS4wLjABAAAAqfTLdIWYEIvollbyqL6yeU2anTbgSXkD_2-N-FNuztk) | [查看二维码](docs/social/douyin.png) |
-| B 站 | [波子哥Bobby](https://b23.tv/X2NEjU0) | [查看二维码](docs/social/bilibili.png) |
-| 小红书 | [波子哥 · 1140612912](https://www.xiaohongshu.com/user/profile/609b1a310000000001006e90) | [查看二维码](docs/social/xiaohongshu.jpg) |
-| 快手 | [波子哥 · 2319178813](https://v.kuaishou.com/f/YgB4QAlJD) | [查看二维码](docs/social/kuaishou.jpg) |
-| 微信公众号 | [提效宝](http://weixin.qq.com/r/mp/mRF7Y-XEMahOrbEA90SL) | [查看二维码](docs/social/wechat-official.jpg) |
+<table>
+<thead><tr><th>平台</th><th>主页</th><th>二维码名片</th></tr></thead>
+<tbody>
+<tr>
+  <td>抖音</td>
+  <td><a href="https://www.douyin.com/user/MS4wLjABAAAAqfTLdIWYEIvollbyqL6yeU2anTbgSXkD_2-N-FNuztk">波子哥 · BobbyCao</a></td>
+  <td><details><summary>查看二维码</summary><img src="docs/social/douyin.png" width="220" alt="抖音 · 波子哥 · BobbyCao二维码"></details></td>
+</tr>
+<tr>
+  <td>B 站</td>
+  <td><a href="https://b23.tv/X2NEjU0">波子哥Bobby</a></td>
+  <td><details><summary>查看二维码</summary><img src="docs/social/bilibili.png" width="220" alt="B 站 · 波子哥Bobby二维码"></details></td>
+</tr>
+<tr>
+  <td>小红书</td>
+  <td><a href="https://www.xiaohongshu.com/user/profile/609b1a310000000001006e90">波子哥 · 1140612912</a></td>
+  <td><details><summary>查看二维码</summary><img src="docs/social/xiaohongshu.jpg" width="220" alt="小红书 · 波子哥 · 1140612912二维码"></details></td>
+</tr>
+<tr>
+  <td>快手</td>
+  <td><a href="https://v.kuaishou.com/f/YgB4QAlJD">波子哥 · 2319178813</a></td>
+  <td><details><summary>查看二维码</summary><img src="docs/social/kuaishou.jpg" width="220" alt="快手 · 波子哥 · 2319178813二维码"></details></td>
+</tr>
+<tr>
+  <td>微信公众号</td>
+  <td><a href="http://weixin.qq.com/r/mp/mRF7Y-XEMahOrbEA90SL">提效宝</a></td>
+  <td><details><summary>查看二维码</summary><img src="docs/social/wechat-official.jpg" width="220" alt="微信公众号 · 提效宝二维码"></details></td>
+</tr>
+</tbody>
+</table>
 
 ### ☕ 请波子哥喝杯咖啡
 
