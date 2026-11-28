@@ -4,14 +4,16 @@
 
 ## 下载 0.1.0 测试版
 
+**v0.1.0-beta.1** · [GitHub 测试版发行页](https://github.com/caofanqi/app-opening/releases/tag/v0.1.0-beta.1) · [Gitee 测试版发行页](https://gitee.com/bobbycao/app-opening/releases/tag/v0.1.0-beta.1)
+
 | 平台 | GitHub 下载 | Gitee 下载 | 安装 |
 | --- | --- | --- | --- |
-| macOS 13 及以上，Intel 或 Apple 芯片 | [Mac DMG](https://github.com/caofanqi/app-opening/raw/refs/heads/main/downloads/App-Opening-macOS-universal.dmg) | [Mac DMG](https://gitee.com/bobbycao/app-opening/raw/main/downloads/App-Opening-macOS-universal.dmg) | 打开 DMG，将 App Opening 拖到「应用程序」，再从那里打开 |
-| Windows 10 / 11 x64，.NET Framework 4.8 | [Windows 便携 ZIP](https://github.com/caofanqi/app-opening/raw/refs/heads/main/downloads/App-Opening-Windows-x64.zip) | [Windows 便携 ZIP](https://gitee.com/bobbycao/app-opening/raw/main/downloads/App-Opening-Windows-x64.zip) | 完整解压到固定目录，双击 App Opening.exe，保留旁边的 Media 文件夹 |
+| macOS 13 及以上，Intel 或 Apple 芯片 | [Mac DMG](https://github.com/caofanqi/app-opening/releases/download/v0.1.0-beta.1/App-Opening-macOS-universal.dmg) | [Mac DMG](https://gitee.com/bobbycao/app-opening/releases/download/v0.1.0-beta.1/App-Opening-macOS-universal.dmg) | 打开 DMG，将 App Opening 拖到「应用程序」，再从那里打开 |
+| Windows 10 / 11 x64，.NET Framework 4.8 | [Windows 便携 ZIP](https://github.com/caofanqi/app-opening/releases/download/v0.1.0-beta.1/App-Opening-Windows-x64.zip) | [Windows 便携 ZIP](https://gitee.com/bobbycao/app-opening/releases/download/v0.1.0-beta.1/App-Opening-Windows-x64.zip) | 完整解压到固定目录，双击 App Opening.exe，保留旁边的 Media 文件夹 |
 
-Gitee 下载这两个大文件需要登录账号；GitHub 下载入口可以匿名使用。
+下载后可用同一发行版的 SHA256 清单校验安装包。[GitHub 校验文件](https://github.com/caofanqi/app-opening/releases/download/v0.1.0-beta.1/SHA256SUMS.txt) · [Gitee 校验文件](https://gitee.com/bobbycao/app-opening/releases/download/v0.1.0-beta.1/SHA256SUMS.txt)
 
-Mac 测试包采用本地 ad hoc 签名，尚未公证。两端试用通过后再发布首个正式 Release。[SHA256 校验清单](downloads/SHA256SUMS.txt) · [本版验证记录](docs/compatibility.md)
+Mac 测试包采用本地 ad hoc 签名，尚未公证。[本版验证记录](docs/compatibility.md)
 
 ### 一句话发给 Agent
 
