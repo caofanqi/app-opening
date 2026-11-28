@@ -15,29 +15,15 @@ Mac 测试包采用本地 ad hoc 签名，尚未公证。两端试用通过后�
 
 ## 波子哥 开源 · 去支持一下
 
-开源不易，喜欢这个启动器的话，来抖音关注支持一下。**[抖音 · 波子哥（BobbyCao）](https://www.douyin.com/user/MS4wLjABAAAAqfTLdIWYEIvollbyqL6yeU2anTbgSXkD_2-N-FNuztk)**
-
-<details>
-<summary>查看抖音二维码</summary>
-
-<img src="docs/social/douyin.png" width="240" alt="波子哥的抖音主页二维码">
-
-</details>
+开源不易，喜欢开场秀的话，欢迎关注支持一下。
 
 | 平台 | 主页 | 二维码名片 |
 | --- | --- | --- |
+| 抖音 | [波子哥 · BobbyCao](https://www.douyin.com/user/MS4wLjABAAAAqfTLdIWYEIvollbyqL6yeU2anTbgSXkD_2-N-FNuztk) | [查看二维码](docs/social/douyin.png) |
 | B 站 | [波子哥Bobby](https://b23.tv/X2NEjU0) | [查看二维码](docs/social/bilibili.png) |
 | 小红书 | [波子哥 · 1140612912](https://www.xiaohongshu.com/user/profile/609b1a310000000001006e90) | [查看二维码](docs/social/xiaohongshu.jpg) |
 | 快手 | [波子哥 · 2319178813](https://v.kuaishou.com/f/YgB4QAlJD) | [查看二维码](docs/social/kuaishou.jpg) |
-
-<details>
-<summary>查看微信公众号「提效宝」二维码</summary>
-
-用微信扫一扫，关注「提效宝」，获取波子哥的视频配套教程和资料。
-
-![提效宝微信公众号关注二维码](docs/social/wechat-official.jpg)
-
-</details>
+| 微信公众号 | [提效宝](http://weixin.qq.com/r/mp/mRF7Y-XEMahOrbEA90SL) | [查看二维码](docs/social/wechat-official.jpg) |
 
 ### ☕ 请波子哥喝杯咖啡
 
