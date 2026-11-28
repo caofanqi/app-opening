@@ -13,6 +13,17 @@ Gitee 下载这两个大文件需要登录账号；GitHub 下载入口可以匿�
 
 Mac 测试包采用本地 ad hoc 签名，尚未公证。两端试用通过后再发布首个正式 Release。[SHA256 校验清单](downloads/SHA256SUMS.txt) · [本版验证记录](docs/compatibility.md)
 
+## 微信公众号 · 提效宝
+
+<details>
+<summary>展开公众号二维码</summary>
+
+用微信扫一扫，关注「提效宝」，获取波子哥的视频配套教程和资料。
+
+![提效宝微信公众号关注二维码](docs/social/wechat-official.jpg)
+
+</details>
+
 ## 配置第一个开场
 
 1. 在左栏选择应用，或点「添加」选取 Mac 的 `.app`、Windows 的 `.exe` 或可解析的 `.lnk`。重复选择会定位到已有配置。
