@@ -34,7 +34,7 @@ final class Manager: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSWin
     let removed = prefs.stringArray(forKey: "removed") ?? []
     for id in [
       "com.anthropic.claudefordesktop", "com.openai.codex", "com.openai.chat",
-      "com.google.GeminiMacOS", "com.google.antigravity",
+      "com.google.GeminiMacOS", "com.google.antigravity", "com.deepseek.dsh",
     ] where !removed.contains(id) && paths[id] == nil {
       paths[id] = boot.workspace.urlForApplication(withBundleIdentifier: id)?.path
     }

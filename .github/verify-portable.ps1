@@ -12,7 +12,7 @@ $exe = Join-Path $root 'App Opening.exe'
 if ((Get-Item $exe).VersionInfo.FileVersion -ne '0.1.0.0') { throw 'Unexpected file version.' }
 $media = Join-Path $root 'Media\Presets'
 $movies = Get-ChildItem $media -Filter *.mp4
-if ($movies.Count -ne 5) { throw 'Expected five movies.' }
+if ($movies.Count -ne 9) { throw 'Expected nine movies.' }
 foreach ($movie in $movies) {
     if ((Get-FileHash $movie.FullName).Hash -ne (Get-FileHash "Media/Presets/$($movie.Name)").Hash) { throw $movie.Name }
 }
@@ -134,7 +134,7 @@ foreach ($path in @($fixtureA,$fixtureB)) {
 }
 Select-Fixture $window 'FixtureA'
 Invoke-Button $window '预览动画'
-$preview = Wait-Window '预览 · gemini-stargate'
+$preview = Wait-Window '预览 · Gemini娘·星门回眸'
 Invoke-Button $preview '返回设置'
 Invoke-Button $window '保存'
 Invoke-Button $window '启动'

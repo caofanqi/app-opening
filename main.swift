@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 
 final class PlayerWindow: NSWindow {
     override var canBecomeKey: Bool { true }
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 }
 
 final class CreatorButton: NSButton {
@@ -70,11 +71,15 @@ final class Launcher: NSObject, NSApplicationDelegate {
     let workspace = NSWorkspace.shared
     let geminiID = "com.google.GeminiMacOS"
     let builtInMovies = [
-        ("经典版", "gemini-classic"),
-        ("水彩绘本", "gemini-watercolor"),
-        ("霓虹都市", "gemini-neon"),
-        ("换班", "gemini-switch-team"),
-        ("星门回眸", "gemini-stargate"),
+        ("Gemini娘·经典版", "gemini-classic"),
+        ("Gemini娘·水彩绘本", "gemini-watercolor"),
+        ("Gemini娘·霓虹都市", "gemini-neon"),
+        ("Gemini娘·换班", "gemini-switch-team"),
+        ("Gemini娘·星门回眸", "gemini-stargate"),
+        ("银白龙娘·雨夜赛璐璐", "codex-silver-rain"),
+        ("Claude娘·铅笔原画", "claude-pencil"),
+        ("鲸鱼娘·雨夜赛璐璐", "dsh-whale-rain"),
+        ("鲸鱼娘·新艺术彩窗", "dsh-whale-glass"),
         ("星轨", "orbit")
     ].filter { Bundle.main.url(forResource: $0.1, withExtension: "mp4") != nil }
     let movieMenu = NSPopUpButton()
@@ -86,7 +91,6 @@ final class Launcher: NSObject, NSApplicationDelegate {
     var monitor: Any?
     var watchdog: Timer?
     var transitionObserver: Any?
-    var handoffFrame: CGRect?
     var finished = false
     var launchPending = false
 
@@ -171,6 +175,13 @@ final class Launcher: NSObject, NSApplicationDelegate {
 
     func movieSelection(for id: String) -> String {
         if let saved = preferences.string(forKey: "movie." + id) { return saved }
+        let preferred = [
+            "com.openai.codex": "codex-silver-rain",
+            "com.openai.chat": "codex-silver-rain",
+            "com.anthropic.claudefordesktop": "claude-pencil",
+            "com.deepseek.dsh": "dsh-whale-rain"
+        ]
+        if let key = preferred[id], builtInMovies.contains(where: { $0.1 == key }) { return key }
         return builtInMovies.first?.1 ?? "browse"
     }
 
@@ -251,20 +262,21 @@ final class Launcher: NSObject, NSApplicationDelegate {
 
     func playMovie(for id: String) {
         guard let movie = movieURL(movieSelection(for: id)), FileManager.default.isReadableFile(atPath: movie.path) else { finish(); return }
-        let screen = NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? NSScreen.main
-        let area = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1200, height: 800)
-        let width = min(1024, area.width * 0.84, area.height * 0.84 * 16 / 9)
-        let rect = NSRect(x: area.midX - width / 2, y: area.midY - width * 9 / 32,
-                          width: width, height: width * 9 / 16)
+        let targetFrame = target.flatMap { visibleWindow(of: $0) }
+        let point = targetFrame.map { NSPoint(x: $0.midX, y: $0.midY) } ?? NSEvent.mouseLocation
+        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(point) }) ?? NSScreen.main
+        else { finish(); return }
+        let rect = screen.frame
         let overlay = PlayerWindow(contentRect: rect, styleMask: [.borderless], backing: .buffered, defer: false)
         overlay.isReleasedWhenClosed = false
         overlay.backgroundColor = .black
-        overlay.level = .floating
+        overlay.level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 1)
         overlay.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         let video = AVPlayer(url: movie)
         player = video
         let layer = AVPlayerLayer(player: video)
-        layer.videoGravity = .resizeAspect
+        layer.videoGravity = .resize
+        if let item = video.currentItem { fitMovie(item, in: rect.size) }
         overlay.contentView?.wantsLayer = true
         overlay.contentView?.layer = layer
         window = overlay
@@ -300,7 +312,7 @@ final class Launcher: NSObject, NSApplicationDelegate {
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hidesOnDeactivate = false
-        panel.level = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue + 1)
+        panel.level = NSWindow.Level(rawValue: (window?.level ?? .mainMenu).rawValue + 1)
         panel.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         let button = NSButton(title: "跳过   Esc", target: self, action: #selector(finish))
         button.frame = NSRect(origin: .zero, size: panel.frame.size)
@@ -379,59 +391,48 @@ final class Launcher: NSObject, NSApplicationDelegate {
     }
 
     func prepareWindowHandoff(_ video: AVPlayer, overlay: NSWindow, shrinkToComposer: Bool) {
-        guard let item = video.currentItem else { return }
-        (overlay.contentView?.layer as? AVPlayerLayer)?.videoGravity = .resize
-        var aspect = overlay.frame.width / overlay.frame.height
-        fitMovie(item, in: overlay.frame.size)
-        var nextLookup = 0.0
+        let playbackFrame = overlay.frame
+        var composer: NSPoint?
         var revealing = false
         transitionObserver = video.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 60),
                                                            queue: .main) { [weak self] time in
             guard let self, !self.finished, let target = self.target,
                   let duration = video.currentItem?.duration.seconds, duration.isFinite else { return }
             let now = time.seconds
-            if !revealing, now >= nextLookup {
-                nextLookup = now + 0.35
-                if let frame = self.visibleWindow(of: target), frame != self.handoffFrame {
-                    let newAspect = frame.width / frame.height
-                    if abs(newAspect - aspect) > 0.001 {
-                        self.fitMovie(item, in: frame.size)
-                        aspect = newAspect
-                    }
-                    self.handoffFrame = frame
-                    overlay.setFrame(frame, display: true)
-                    self.positionSkipControl(in: frame)
-                }
-            }
             let span = min(2.25, duration * 0.25)
-            guard let frame = self.handoffFrame, span > 0, now >= duration - span else { return }
+            guard span > 0, now >= duration - span else { return }
             if !revealing {
                 revealing = true
+                if shrinkToComposer, let frame = self.visibleWindow(of: target) {
+                    let point = NSPoint(x: frame.midX + frame.width * 0.06, y: frame.midY)
+                    if playbackFrame.contains(point) { composer = point }
+                }
                 if #available(macOS 14, *) { NSApp.yieldActivation(to: target) }
                 target.activate(options: [])
-                if shrinkToComposer {
+                if composer != nil {
                     NSApp.activate(ignoringOtherApps: true)
                     overlay.makeKeyAndOrderFront(nil)
                 } else {
                     overlay.orderFrontRegardless()
                 }
             }
-            if !shrinkToComposer {
+            guard let composer else {
                 let progress = min(1, max(0, (now - duration + span) / span))
                 let smooth = progress * progress * (3 - 2 * progress)
                 overlay.alphaValue = 1 - smooth
                 self.skipPanel?.alphaValue = 1 - smooth
                 return
             }
-            // The screenshot's composer is centered at 56% across and halfway down the window.
             let t = min(1, max(0, (now - duration + span) / (span * 0.85)))
             let ease = t * t * (3 - 2 * t)
             let scale = 1 - 0.94 * ease
-            let width = frame.width * scale, height = frame.height * scale
-            let centerX = frame.midX + frame.width * 0.06 * ease
-            overlay.setFrame(CGRect(x: centerX - width / 2, y: frame.midY - height / 2,
+            let width = playbackFrame.width * scale, height = playbackFrame.height * scale
+            let centerX = playbackFrame.midX + (composer.x - playbackFrame.midX) * ease
+            let centerY = playbackFrame.midY + (composer.y - playbackFrame.midY) * ease
+            overlay.setFrame(CGRect(x: centerX - width / 2, y: centerY - height / 2,
                                     width: width, height: height), display: true)
             overlay.alphaValue = 1 - ease * ease
+            self.skipPanel?.alphaValue = overlay.alphaValue
         }
     }
 

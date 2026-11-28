@@ -94,7 +94,7 @@ namespace AppOpening
                         var k = p.Web ? "Gemini" : p.Name;
                         if (k != "Gemini" && k != "Antigravity") continue;
                         object index = old.GetValue(k);
-                        if (index is int && (int)index >= 0 && (int)index < Files.Length) p.Movie = Files[(int)index];
+                        if (index is int && (int)index >= 0 && (int)index < 5) p.Movie = Files[(int)index];
                     }
                 }
             }
@@ -194,7 +194,8 @@ namespace AppOpening
                 int pid; var p = Profiles.Read().Apps.Find(x => x.Watch && x.Id == args[1]);
                 if (p == null || !int.TryParse(args[2], out pid) || !File.Exists(p.MoviePath)) return;
                 var target = new Target(p, pid);
-                if (target.FindWindow() != IntPtr.Zero) new Application().Run(new Playback(target, p.MoviePath));
+                var window = target.FindWindow();
+                if (window != IntPtr.Zero) new Application().Run(new Playback(target, p.MoviePath, window));
                 return;
             }
             bool first;

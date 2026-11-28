@@ -162,7 +162,6 @@ namespace AppOpening
         [DllImport("user32")] internal static extern IntPtr GetWindow(IntPtr h, uint cmd);
         [DllImport("user32", CharSet = CharSet.Unicode)] internal static extern int GetWindowTextLength(IntPtr h);
         [DllImport("user32")] internal static extern bool GetWindowRect(IntPtr h, out Rect rect);
-        [DllImport("user32")] internal static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int height, uint flags);
         [DllImport("user32")] internal static extern bool ShowWindowAsync(IntPtr h, int cmd);
         [DllImport("user32")] internal static extern bool SetForegroundWindow(IntPtr h);
         [DllImport("user32")] internal static extern IntPtr GetForegroundWindow();

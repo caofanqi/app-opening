@@ -59,6 +59,21 @@ namespace AppOpening
             var existing = Apps.FirstOrDefault(a => String.Equals(a.Identity, p.Identity, StringComparison.OrdinalIgnoreCase));
             if (existing != null) return existing;
             Removed.RemoveAll(x => String.Equals(x, p.Identity, StringComparison.OrdinalIgnoreCase));
+            string client = p.StoreId == null ? Path.GetFileNameWithoutExtension(p.Exe) : p.Name;
+            switch (client?.ToLowerInvariant())
+            {
+                case "codex":
+                case "chatgpt":
+                    p.Movie = "codex-silver-rain";
+                    break;
+                case "deepseek harness":
+                case "dsh":
+                    p.Movie = "dsh-whale-rain";
+                    break;
+                case "claude":
+                    p.Movie = "claude-pencil";
+                    break;
+            }
             Apps.Add(p);
             return p;
         }
@@ -88,18 +103,29 @@ namespace AppOpening
         }
         internal void Discover(bool restore = false)
         {
-            var presets = new[] { "Claude", "Codex", "ChatGPT", "Gemini", "Antigravity" };
+            var presets = new[] { "Claude", "Codex", "ChatGPT", "Gemini", "Antigravity", "DeepSeek Harness" };
             var found = new List<Profile>();
             var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             var roots = new[] { Path.Combine(local, "Programs"), local, Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86) };
             foreach (var name in presets)
             {
                 var candidates = roots.Select(root => Path.Combine(root, name, name + ".exe")).ToList();
+                foreach (var menu in new[] { Environment.SpecialFolder.Programs, Environment.SpecialFolder.CommonPrograms })
+                {
+                    var start = Environment.GetFolderPath(menu);
+                    if (string.IsNullOrEmpty(start)) continue;
+                    candidates.Add(Path.Combine(start, name + ".lnk"));
+                    candidates.Add(Path.Combine(start, name, name + ".lnk"));
+                }
                 foreach (var hive in new[] { Registry.CurrentUser, Registry.LocalMachine })
                     using (var k = hive.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths\" + name + ".exe"))
                         if (k != null && k.GetValue(null) is string) candidates.Insert(0, ((string)k.GetValue(null)).Trim('"'));
-                var exe = candidates.FirstOrDefault(File.Exists);
-                if (exe != null) found.Add(FromFile(exe));
+                foreach (var file in candidates.Where(File.Exists))
+                {
+                    try { found.Add(FromFile(file)); break; }
+                    catch (IOException) { }
+                    catch (System.Runtime.InteropServices.COMException) { }
+                }
             }
             try
             {

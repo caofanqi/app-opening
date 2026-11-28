@@ -20,10 +20,12 @@
     <Reference Include="System.Xaml" />
     <Reference Include="System.Management" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
     <Reference Include="Microsoft.CSharp" />
-    <None Include="../Media/Presets/gemini-classic.mp4;../Media/Presets/gemini-watercolor.mp4;../Media/Presets/gemini-neon.mp4;../Media/Presets/gemini-switch-team.mp4;../Media/Presets/gemini-stargate.mp4" Link="Media/Presets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Media/Presets/gemini-classic.mp4;../Media/Presets/gemini-watercolor.mp4;../Media/Presets/gemini-neon.mp4;../Media/Presets/gemini-switch-team.mp4;../Media/Presets/gemini-stargate.mp4;../Media/Presets/codex-silver-rain.mp4;../Media/Presets/claude-pencil.mp4;../Media/Presets/dsh-whale-rain.mp4;../Media/Presets/dsh-whale-glass.mp4" Link="Media/Presets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/social/douyin.png" Link="Media/douyin.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../Media/ANIMATION_NOTICE.md" Link="Media/ANIMATION_NOTICE.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Media/AISHELL3-LICENSE.txt" Link="Media/AISHELL3-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Target Name="PackageWindows" DependsOnTargets="Build">

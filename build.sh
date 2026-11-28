@@ -26,8 +26,8 @@ xcrun lipo -create "$tmp/Boot-arm64" "$tmp/Boot-x86_64" -output "$contents/MacOS
 cp Info.plist "$contents/"
 cp Boot.icns LICENSE docs/social/douyin.png "$contents/Resources/"
 if [[ "$mode" == demo ]]; then
-  cp Media/ANIMATION_NOTICE.md "$contents/Resources/"
-  for name in gemini-classic gemini-watercolor gemini-neon gemini-switch-team gemini-stargate; do
+  cp Media/ANIMATION_NOTICE.md Media/AISHELL3-LICENSE.txt "$contents/Resources/"
+  for name in gemini-classic gemini-watercolor gemini-neon gemini-switch-team gemini-stargate codex-silver-rain claude-pencil dsh-whale-rain dsh-whale-glass; do
     cp "Media/Presets/$name.mp4" "$contents/Resources/"
   done
 else

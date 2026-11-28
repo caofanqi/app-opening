@@ -16,8 +16,8 @@ using Microsoft.Win32;
 namespace AppOpening {
     internal partial class Launcher : Window {
         // Saved per-app registry indices follow this order. Append new presets at the end.
-        static readonly string[] Names = { "经典版", "水彩绘本", "霓虹都市", "换班", "星门回眸" };
-        static readonly string[] Files = { "gemini-classic", "gemini-watercolor", "gemini-neon", "gemini-switch-team", "gemini-stargate" };
+        static readonly string[] Names = { "Gemini娘·经典版", "Gemini娘·水彩绘本", "Gemini娘·霓虹都市", "Gemini娘·换班", "Gemini娘·星门回眸", "银白龙娘·雨夜赛璐璐", "Claude娘·铅笔原画", "鲸鱼娘·雨夜赛璐璐", "鲸鱼娘·新艺术彩窗" };
+        static readonly string[] Files = { "gemini-classic", "gemini-watercolor", "gemini-neon", "gemini-switch-team", "gemini-stargate", "codex-silver-rain", "claude-pencil", "dsh-whale-rain", "dsh-whale-glass" };
         Window Dialog(string title, double width) {
             return new Window { Owner = this, Title = title, Width = Math.Min(width, SystemParameters.WorkArea.Width),
                 SizeToContent = SizeToContent.Height, WindowStartupLocation = WindowStartupLocation.CenterOwner,
@@ -25,7 +25,9 @@ namespace AppOpening {
         }
 
         void PreviewMovie(string file) {
-            var dialog = Dialog("预览 · " + Path.GetFileNameWithoutExtension(file), 580);
+            int preset = Array.IndexOf(Files, draft);
+            string title = preset >= 0 ? Names[preset] : Path.GetFileNameWithoutExtension(file);
+            var dialog = Dialog("预览 · " + title, 580);
             var video = new MediaElement { LoadedBehavior = MediaState.Manual, Stretch = Stretch.Uniform,
                 Height = Math.Min(dialog.Width * 9 / 16, SystemParameters.WorkArea.Height * .62) };
             var root = new StackPanel();
@@ -126,12 +128,22 @@ namespace AppOpening {
         double nextSearch, fadeStarted, fadeLength;
         const double Tail = 1.25;
 
-        internal Playback(Target target, string movie) {
+        internal Playback(Target target, string movie, IntPtr targetWindow = default(IntPtr)) {
             this.target = target;
             WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize;
             Topmost = true; Background = Brushes.Black;
-            Width = Math.Min(1100, SystemParameters.WorkArea.Width * .9); Height = Width * 9 / 16;
-            WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            var screen = targetWindow == IntPtr.Zero
+                ? System.Windows.Forms.Screen.FromPoint(System.Windows.Forms.Cursor.Position)
+                : System.Windows.Forms.Screen.FromHandle(targetWindow);
+            var bounds = screen.Bounds;
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            // Screen.Bounds is in pixels in this system-DPI-aware process; WPF uses DIPs.
+            using (var desktop = System.Drawing.Graphics.FromHwnd(IntPtr.Zero)) {
+                Left = bounds.Left * 96.0 / desktop.DpiX;
+                Top = bounds.Top * 96.0 / desktop.DpiY;
+                Width = bounds.Width * 96.0 / desktop.DpiX;
+                Height = bounds.Height * 96.0 / desktop.DpiY;
+            }
             var canvas = new Grid { ClipToBounds = true };
             Content = canvas;
             var frame = new VideoDrawing { Player = media, Rect = new Rect(0,0,16,9) };
@@ -181,9 +193,6 @@ namespace AppOpening {
                 Locate();
             }
             if (destination != IntPtr.Zero) {
-                Native.Rect rect;
-                if (!Native.IsIconic(destination) && Native.GetWindowRect(destination, out rect))
-                    Native.SetWindowPos(hwnd, IntPtr.Zero, rect.Left, rect.Top, rect.Right-rect.Left, rect.Bottom-rect.Top, 0x14);
                 if (Native.GetForegroundWindow() == destination && Native.GetAsyncKeyState(0x1B) < 0) { Finish(); return; }
             }
             if (fading) {
