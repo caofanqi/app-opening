@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Management;
 using System.Runtime.InteropServices;
+using System.Text;
 using Microsoft.Win32;
 
 namespace AppOpening
@@ -56,17 +57,23 @@ namespace AppOpening
                         }
                 }
             }
-            else
+            // FinalShell 4.x starts its GUI in its bundled JVM. Track the GUI process
+            // for the whole session, even if the launcher exits or the help window opens.
+            bool finalShellJvm = false;
+            if (profile == null)
             {
-                foreach (var process in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Exe))) using (process)
+                if (String.Equals(Path.GetFileName(Exe), "finalshell.exe", StringComparison.OrdinalIgnoreCase))
+                {
+                    var bin = Path.Combine(Path.GetDirectoryName(Exe), "jre", "bin");
+                    foreach (var name in new[] { "java.exe", "javaw.exe" })
                     {
-                        try
-                        {
-                            if (String.Equals(process.MainModule.FileName, Exe, StringComparison.OrdinalIgnoreCase)) ids.Add(process.Id);
-                        }
-                        catch (InvalidOperationException) { }
-                        catch (System.ComponentModel.Win32Exception) { }
+                        var host = Path.Combine(bin, name);
+                        if (!File.Exists(host)) continue;
+                        finalShellJvm = true;
+                        AddMatchingProcesses(ids, host);
                     }
+                }
+                if (!finalShellJvm) AddMatchingProcesses(ids, Exe);
             }
             IntPtr result = IntPtr.Zero;
             Native.EnumWindows(delegate (IntPtr h, IntPtr unused)
@@ -78,12 +85,31 @@ namespace AppOpening
                     Native.GetWindowTextLength(h) > 0 && Native.GetWindowRect(h, out box) &&
                     (Native.IsIconic(h) || (box.Right > box.Left && box.Bottom > box.Top)))
                 {
+                    if (finalShellJvm)
+                    {
+                        var title = new StringBuilder(256);
+                        Native.GetWindowText(h, title, title.Capacity);
+                        if (title.ToString().IndexOf("FinalShell", StringComparison.OrdinalIgnoreCase) < 0) return true;
+                    }
                     result = h;
                     return false;
                 }
                 return true;
             }, IntPtr.Zero);
             return result;
+        }
+
+        static void AddMatchingProcesses(HashSet<int> ids, string exe)
+        {
+            foreach (var process in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(exe))) using (process)
+            {
+                try
+                {
+                    if (String.Equals(process.MainModule.FileName, exe, StringComparison.OrdinalIgnoreCase)) ids.Add(process.Id);
+                }
+                catch (InvalidOperationException) { }
+                catch (System.ComponentModel.Win32Exception) { }
+            }
         }
     }
 
@@ -161,6 +187,7 @@ namespace AppOpening
         [DllImport("user32")] internal static extern bool IsIconic(IntPtr h);
         [DllImport("user32")] internal static extern IntPtr GetWindow(IntPtr h, uint cmd);
         [DllImport("user32", CharSet = CharSet.Unicode)] internal static extern int GetWindowTextLength(IntPtr h);
+        [DllImport("user32", CharSet = CharSet.Unicode)] internal static extern int GetWindowText(IntPtr h, StringBuilder title, int capacity);
         [DllImport("user32")] internal static extern bool GetWindowRect(IntPtr h, out Rect rect);
         [DllImport("user32")] internal static extern bool ShowWindowAsync(IntPtr h, int cmd);
         [DllImport("user32")] internal static extern bool SetForegroundWindow(IntPtr h);

@@ -23,10 +23,39 @@ $fixtureA = Join-Path $root 'FixtureA.exe'
 $fixtureB = Join-Path $root 'FixtureB.exe'
 Add-Type -TypeDefinition $source -ReferencedAssemblies System.Windows.Forms -OutputAssembly $fixtureA -OutputType WindowsApplication
 Copy-Item $fixtureA $fixtureB
+# Model the reported installation: an entry EXE starts a private JVM and exits.
+$finalShell = Join-Path $root 'FinalShell\finalshell.exe'
+$java = Join-Path $root 'FinalShell\jre\bin\java.exe'
+[void](New-Item -ItemType Directory (Split-Path $java) -Force)
+$hostSource = @'
+using System;
+using System.Windows.Forms;
+class Host {
+    [STAThread] static void Main(string[] args) {
+        var main = new Form { Text = args.Length == 0 ? "FinalShell 4.6.5" : args[0] };
+        Application.Run(main);
+    }
+}
+'@
+Add-Type -TypeDefinition $hostSource -ReferencedAssemblies System.Windows.Forms -OutputAssembly $java -OutputType WindowsApplication
+$entrySource = @'
+using System;
+using System.Diagnostics;
+using System.IO;
+class Entry {
+    static void Main() {
+        string java = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"jre\bin\java.exe");
+        using (Process.Start(java)) { }
+    }
+}
+'@
+Add-Type -TypeDefinition $entrySource -OutputAssembly $finalShell -OutputType WindowsApplication
+$gitCmd = Join-Path $env:ProgramFiles 'Git\git-cmd.exe'
+if (!(Test-Path $gitCmd)) { throw 'Git for Windows git-cmd.exe is missing.' }
 [void][Reflection.Assembly]::LoadFrom($exe)
 $settings = [AppOpening.Profiles]::new()
 $settings.Imported = $true
-foreach ($path in @($fixtureA,$fixtureB)) {
+foreach ($path in @($fixtureA,$fixtureB,$finalShell,$gitCmd)) {
     $profile = [AppOpening.Profile]::new()
     $profile.Name = [IO.Path]::GetFileNameWithoutExtension($path)
     $profile.Exe = $path
@@ -147,6 +176,35 @@ Start-Sleep -Seconds 2
 if (@(Get-Workers).Count -or $manualTarget.HasExited) { throw 'Manual launch was duplicated or target exited.' }
 Stop-Process -Id $manualTarget.Id
 
+# Do not match a help-only window or a same-name JVM from another directory.
+$help = Start-Process $java 'Help' -PassThru
+$otherJava = Join-Path $root 'java.exe'
+Copy-Item $java $otherJava
+$unrelated = Start-Process $otherJava -PassThru
+[void](Wait-For 'unrelated JVM window' { Get-AppWindow $unrelated })
+Start-Sleep -Seconds 2
+if (@(Get-Workers).Count) { throw 'Unrelated JVM or help window triggered playback.' }
+Stop-Process -Id $help.Id,$unrelated.Id
+
+foreach ($path in @($finalShell,$gitCmd)) {
+    $entry = Start-Process $path -PassThru
+    if ($path -eq $finalShell) {
+        $owner = Wait-For 'private JVM' { Get-Process -Name java -ErrorAction SilentlyContinue | Where-Object Path -EQ $java }
+    } else { $owner = $entry }
+    $worker = Wait-For 'one handoff to the window owner' { Get-Workers | Where-Object CommandLine -Match (" " + $owner.Id + "$") }
+    $viewer = Get-Process -Id $worker.ProcessId
+    $overlay = Wait-For 'visible playback' { Get-AppWindow $viewer }
+    if (@(Get-Workers).Count -ne 1) { throw "Multiple handoffs for $path" }
+    if ($path -eq $gitCmd) { $repeat = Start-Process $gitCmd -PassThru }
+    $skip = @(Find-Control $overlay ([Windows.Automation.ControlType]::Button)) | Select-Object -First 1
+    $skip.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    if (!$viewer.WaitForExit(5000)) { throw 'Skip failed' }
+    Start-Sleep -Seconds 2
+    if ($owner.HasExited -or @(Get-Workers).Count) { throw "Target exited or duplicate playback for $path" }
+    if ($path -eq $gitCmd -and !$repeat.HasExited) { Stop-Process -Id $repeat.Id }
+    Stop-Process -Id $owner.Id
+    Write-Host "One playback for $path; no repeat after skip."
+}
 $manager = Start-Process $exe -PassThru
 $window = Wait-For 'reopened configuration center' { Get-AppWindow $manager }
 Select-Fixture $window 'FixtureB'
@@ -156,6 +214,10 @@ Invoke-Button $preview '返回设置'
 Invoke-Button $window '移除配置'
 Select-Fixture $window 'FixtureA'
 Invoke-Button $window '移除配置'
+foreach ($name in @('finalshell','git-cmd')) {
+    Select-Fixture $window $name
+    Invoke-Button $window '移除配置'
+}
 if (!$observer.WaitForExit(5000)) { throw 'Last group disabled but observer remained.' }
 if (!(Test-Path $fixtureA) -or !(Test-Path $fixtureB)) { throw 'Removing a profile affected the target executable.' }
 $login = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -ErrorAction SilentlyContinue
