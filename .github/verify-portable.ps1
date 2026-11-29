@@ -176,6 +176,36 @@ Start-Sleep -Seconds 2
 if (@(Get-Workers).Count -or $manualTarget.HasExited) { throw 'Manual launch was duplicated or target exited.' }
 Stop-Process -Id $manualTarget.Id
 
+# Exercise the shortcut that configuration creates, with the observer still active.
+$makeLink = [AppOpening.Profile].GetMethod('CreateShortcut',[Reflection.BindingFlags]'NonPublic,Instance')
+$desktop = (New-Item -ItemType Directory (Join-Path $root 'Test desktop')).FullName
+$intro = $makeLink.Invoke($settings.Apps[0], [object[]]@($desktop))
+if ($makeLink.Invoke($settings.Apps[0], [object[]]@($desktop)) -ne $intro) { throw 'Duplicate desktop shortcut.' }
+$lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($intro)
+if ($lnk.TargetPath -ne $exe -or $lnk.Arguments -ne ('--intro "' + $fixtureA + '"')) { throw 'Wrong shortcut destination.' }
+Start-Process -FilePath $intro
+$introWorker = Wait-For 'shortcut playback process' {
+    Get-CimInstance Win32_Process -Filter "Name='App Opening.exe'" | Where-Object CommandLine -Match ' --intro '
+}
+$viewer = Get-Process -Id $introWorker.ProcessId
+$overlay = Wait-For 'shortcut playback window' { Get-AppWindow $viewer }
+$fromLink = Wait-For 'target started during playback' { Get-Process -Name FixtureA -ErrorAction SilentlyContinue }
+if (@(Get-Workers).Count) { throw 'Observer duplicated the shortcut playback.' }
+$skip = @(Find-Control $overlay ([Windows.Automation.ControlType]::Button)) | Select-Object -First 1
+$skip.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+if (!$viewer.WaitForExit(7000)) { throw 'Shortcut playback did not exit.' }
+$reopen = Start-Process $exe $lnk.Arguments -PassThru
+if (!$reopen.WaitForExit(5000) -or $fromLink.HasExited -or @(Get-Process -Name FixtureA).Count -ne 1 -or @(Get-Workers).Count) {
+    throw 'Reopening the shortcut duplicated the target or the playback.'
+}
+Stop-Process -Id $fromLink.Id
+$store = [AppOpening.Profile]::new()
+$store.StoreId = 'OpenAI.Codex_2p2nqsd0c76g0!App'
+if (!$store.CanWatch) { throw 'ChatGPT store profile cannot enable observation.' }
+$store.StoreId = 'Other.Package!App'
+if ($store.CanWatch) { throw 'Unexpected observation for an unrelated store profile.' }
+Write-Host 'Desktop shortcut creation, playback, reuse and store-profile eligibility passed.'
+
 # Do not match a help-only window or a same-name JVM from another directory.
 $help = Start-Process $java 'Help' -PassThru
 $otherJava = Join-Path $root 'java.exe'
