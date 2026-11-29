@@ -13,6 +13,8 @@
 
 下载后可用同一发行版的 SHA256 清单校验安装包。[GitHub 校验文件](https://github.com/caofanqi/app-opening/releases/download/v0.1.0-beta.1/SHA256SUMS.txt) · [Gitee 校验文件](https://gitee.com/bobbycao/app-opening/releases/download/v0.1.0-beta.1/SHA256SUMS.txt)
 
+**Windows 兼容性测试包**（`3515e26`）包含 FinalShell 修复、商店版 ChatGPT 监听和「创建桌面启动图标」。试用这三项请下载此 ZIP，并使用对应的校验清单。[GitHub 下载](https://github.com/caofanqi/app-opening/raw/3515e268e20b01c6b4bbdfe749a7c29257e6feed/downloads/App-Opening-Windows-x64.zip) · [Gitee 下载](https://gitee.com/bobbycao/app-opening/raw/3515e268e20b01c6b4bbdfe749a7c29257e6feed/downloads/App-Opening-Windows-x64.zip) · [校验清单](https://github.com/caofanqi/app-opening/blob/3515e268e20b01c6b4bbdfe749a7c29257e6feed/downloads/SHA256SUMS.txt)
+
 Mac 测试包采用本地 ad hoc 签名，尚未公证。[本版验证记录](docs/compatibility.md)
 
 ### Mac 首次打开

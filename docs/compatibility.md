@@ -42,6 +42,18 @@
 
 ## Windows
 
+### Windows 兼容性测试包（`3515e26`）
+
+适用于 Windows x64。包内有九段内置动画。已从 GitHub 下载固定提交的 ZIP 并核对 SHA256，结果为 `f5225a4f1d8ab15a402301afc3bf65db5d09b6125c3a47bbf4c8094ccacbfa78`。[便携包](../downloads/App-Opening-Windows-x64.zip) · [校验清单](../downloads/SHA256SUMS.txt)
+
+| 项目 | 实测范围 |
+| --- | --- |
+| 桌面启动图标 | Windows Server 2022 上，在含中文和空格的目录创建「FixtureA（先播动画）」快捷方式，重复创建返回同一文件。通过该文件启动时，播放窗口与目标程序同时存在，监听助手未重复播放。点击跳过后目标仍在，再用同一入口参数启动，目标实例仍只有一个。 |
+| FinalShell、Git CMD | 此包通过模拟 FinalShell 私有 JVM 主窗及真实 git-cmd.exe 的桌面回归。真实 FinalShell 4.6.5 和 Git CMD 的原快捷方式另在 Windows 10 上用专项包 `f424ed2` 复测通过，逐项结果见下方记录。 |
+| 商店版 ChatGPT | 回归确认标识 `OpenAI.Codex_2p2nqsd0c76g0!App` 的配置可开启监听，其他商店标识仍为仅手动启动。真实商店客户端从原图标冷启动、切回已有窗口及动画结束后的焦点交接待测。 |
+
+[此包的 Windows 桌面回归记录](https://github.com/caofanqi/app-opening/actions/runs/46275076675)
+
 ### FinalShell 专项修复包（`f424ed2`）
 
 此包用于复测下方 Windows 10 记录中的 FinalShell 4.6.5 问题。对于带私有 JRE 的 `finalshell.exe`，播放器现在按同一安装目录的 `jre/bin/java.exe` 或 `javaw.exe` 和含有「FinalShell」的窗口标题识别主窗。监听与交接共用这一规则，按实际拥有窗口的进程记录本次启动。普通 EXE 沿用原有匹配。
@@ -51,7 +63,7 @@
 | 便携包 | ZIP 可完整解压。与上轮包逐文件比较，仅 `App Opening.exe` 内容改变，九段 MP4 均一致。已从 GitHub 固定下载地址读回并校验 SHA256。 |
 | 启动器与 Java 主窗 | GitHub Windows Server 2022 桌面上，用模拟启动器启动私有 JVM 形态的窗口进程后退出。监听器向主窗所属 PID 发起一次播放；点跳过后，目标进程仍在。带相同标题的其他目录 JVM，以及只有帮助窗的私有 JVM，均未触发。 |
 | git-cmd 单次播放 | 用 runner 安装的 Git for Windows 的 `git-cmd.exe` 实测。冷启动产生一个播放窗口；播放中再次启动 git-cmd，再点跳过，原目标仍在，随后两秒内检查时没有额外播放器。普通 GUI 应用的手动启动去重、预览和最后一组监听关闭检查也通过。 |
-| 用户桌面待验 | 请 Windows 上的 Codex 用真实 FinalShell 4.6.5 原图标验证冷启动、帮助窗切换、退出重开及焦点交接，同时用 git-cmd 做对照。 |
+| Windows 10 桌面复测 | Windows Codex 已完成原快捷方式冷启动和交接测试。FinalShell 4.6.5 与 Git CMD 在播放期间再次启动均只播一次，详见下方桌面复测记录。 |
 
 [Windows 桌面自动回归记录](https://github.com/caofanqi/app-opening/actions/runs/46264833857) · [Windows Codex 兼容性修复任务单与基线包](windows-finalshell-retest.md)
 
@@ -72,7 +84,7 @@
 
 ### Windows 10 22H2 桌面复测 · 2026-11-29
 
-在 Build 19045.6466 上复测了 `f424ed2` 便携包，SHA256 为 `583e59364bc0ad482552b400206c8018c9a1081d6f0a11ef4850c3cd52305ef8`。通过进程可执行文件路径和命令行确认配置中心与监听助手来自同一解压目录。以下次数按可见全屏播放器计，同一窗口播放期间的前台切换只计一次。
+Windows Codex 在 Build 19045.6466 上复测了 `f424ed2` 便携包，SHA256 为 `583e59364bc0ad482552b400206c8018c9a1081d6f0a11ef4850c3cd52305ef8`。通过进程可执行文件路径和命令行确认配置中心与监听助手来自同一解压目录。以下次数按可见全屏播放器计，同一窗口播放期间的前台切换只计一次。
 
 | 操作 | 实际播放次数 | 播放结束或操作完成时的前台窗口 |
 | --- | --- | --- |
@@ -100,7 +112,7 @@
 | --- | --- | --- |
 | 普通 Win32 EXE | 资源管理器双击、配置中心 | 用两个有独立可见窗口的应用复测实际双击、结束后立即输入，以及关闭最后一组监听后的自动清理 |
 | 指向桌面 EXE 的快捷方式 | 原快捷方式、配置中心 | 参数和工作目录保留，带参数配置仅手动启动 |
-| Claude、Codex／ChatGPT | 按本机安装方式，EXE 或商店应用标识 | 正确显示名称图标，按标识去重；商店版仅手动启动 |
+| Claude、Codex／ChatGPT | 按本机安装方式，EXE 或商店应用标识 | 核对显示名称与标识去重；专项验证受支持的商店版 ChatGPT 原图标冷启动、切回不重播及焦点交接 |
 | Gemini | 本机客户端或独立 Edge 窗口 | 验证桌面窗口归属及普通网页标签不触发 |
 | Antigravity | 安装目录 EXE 或开始菜单入口 | 验证原图标冷启动、重复点击以及自然结束后的前台窗口 |
 | DeepSeek Harness（DSH） | 桌面 EXE 或开始菜单快捷方式 | Windows 真机待测，包括从系统托盘退出后冷启动、切回已有窗口和动画结束时的焦点 |
