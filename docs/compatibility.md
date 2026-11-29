@@ -51,9 +51,9 @@
 | 便携包 | ZIP 可完整解压。与上轮包逐文件比较，仅 `App Opening.exe` 内容改变，九段 MP4 均一致。已从 GitHub 固定下载地址读回并校验 SHA256。 |
 | 启动器与 Java 主窗 | GitHub Windows Server 2022 桌面上，用模拟启动器启动私有 JVM 形态的窗口进程后退出。监听器向主窗所属 PID 发起一次播放；点跳过后，目标进程仍在。带相同标题的其他目录 JVM，以及只有帮助窗的私有 JVM，均未触发。 |
 | git-cmd 单次播放 | 用 runner 安装的 Git for Windows 的 `git-cmd.exe` 实测。冷启动产生一个播放窗口；播放中再次启动 git-cmd，再点跳过，原目标仍在，随后两秒内检查时没有额外播放器。普通 GUI 应用的手动启动去重、预览和最后一组监听关闭检查也通过。 |
-| 用户桌面待验 | 请 WorkBuddy 用真实 FinalShell 4.6.5 原图标验证冷启动、帮助窗切换、退出重开及焦点交接，同时用 git-cmd 做对照。 |
+| 用户桌面待验 | 请 Windows 上的 Codex 用真实 FinalShell 4.6.5 原图标验证冷启动、帮助窗切换、退出重开及焦点交接，同时用 git-cmd 做对照。 |
 
-[Windows 桌面自动回归记录](https://github.com/caofanqi/app-opening/actions/runs/46264833857) · [WorkBuddy 复测任务单与固定下载入口](windows-finalshell-retest.md)
+[Windows 桌面自动回归记录](https://github.com/caofanqi/app-opening/actions/runs/46264833857) · [Windows Codex 复测任务单与固定下载入口](windows-finalshell-retest.md)
 
 ### Windows 10 22H2 x64 桌面（原测试版 `v0.1.0-beta.1`，部分通过）
 

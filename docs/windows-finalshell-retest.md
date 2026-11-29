@@ -1,6 +1,6 @@
-# 给 WorkBuddy：Windows 上复测 FinalShell 和 git-cmd
+# Windows Codex 任务单：复测 FinalShell 和 git-cmd
 
-请在上轮 Windows 10 桌面，用同一套 FinalShell 4.6.5 和 Git for Windows 实测。交付一份简短 Markdown 报告，贴回 WorkBuddy 对话，由用户转交 Codex。
+请在当前 Windows 桌面实际执行以下测试，优先使用上轮的 FinalShell 4.6.5 和 Git for Windows。若某个客户端未安装或当前会话无法操作桌面，请在报告中注明，并完成其余可测项目。
 
 ## 领取复测包
 
@@ -10,7 +10,7 @@
 Get-FileHash -Algorithm SHA256 .\App-Opening-Windows-x64.zip
 ```
 
-预期值为 `583e59364bc0ad482552b400206c8018c9a1081d6f0a11ef4850c3cd52305ef8`。完整解压到固定的新目录，保留 Media。记录原配置、监听状态和登录启动项。各版本共用监听助手，请先退出旧配置中心、暂停原有监听，等旧助手退出，再启动新包。用任务管理器的「打开文件所在的位置」核对配置中心和带 `--observe` 的助手都来自新目录。
+预期值为 `583e59364bc0ad482552b400206c8018c9a1081d6f0a11ef4850c3cd52305ef8`。完整解压到固定的新目录，保留 Media。记录原配置、监听状态和登录启动项。各版本共用监听助手，请先在旧配置中心暂停原有监听，再退出旧版，等旧助手退出后启动新包。启用测试监听后，用任务管理器的「打开文件所在的位置」核对配置中心和带 `--observe` 的助手都来自新目录。
 
 ## 桌面操作
 
@@ -22,3 +22,5 @@ Get-FileHash -Algorithm SHA256 .\App-Opening-Windows-x64.zip
 | 其他 Java 程序 | 若已有另一套 Java GUI，单独启动它并切换其窗口，预期不会触发 FinalShell 动画。 |
 
 请记录 Windows / FinalShell / Git 版本、实测包哈希、每组操作的次数和结果。失败时附窗口标题、窗口所属 EXE 相对安装目录的路径和时间线；PID 只需区分本次进程。截图裁到相关窗口，遮住终端内容和主机地址。结束时关闭测试监听、移除新增配置，并按原记录恢复原有设置及监听助手。未执行的项目写明原因。
+
+请将报告保存为 `开场秀_Windows_Codex复测报告_v1.md`，按「操作｜实际播放次数｜最终前台窗口｜通过、失败或未测」逐项记录。在 Windows Codex 对话里贴出结论、报告路径和证据文件，供用户带回发出任务的对话。
