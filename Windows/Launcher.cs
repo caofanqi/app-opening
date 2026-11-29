@@ -120,6 +120,7 @@ namespace AppOpening {
         readonly DispatcherTimer timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(25) };
         readonly Stopwatch elapsed = new Stopwatch();
         readonly Target target;
+        readonly bool introOnly;
         readonly Button skip = new Button { Content = "跳过  Esc", Padding = new Thickness(14,5,14,5),
             Margin = new Thickness(16), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };
         IntPtr hwnd, destination;
@@ -128,8 +129,9 @@ namespace AppOpening {
         double nextSearch, fadeStarted, fadeLength;
         const double Tail = 1.25;
 
-        internal Playback(Target target, string movie, IntPtr targetWindow = default(IntPtr)) {
+        internal Playback(Target target, string movie, IntPtr targetWindow = default(IntPtr), bool introOnly = false) {
             this.target = target;
+            this.introOnly = introOnly;
             WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize;
             Topmost = true; Background = Brushes.Black;
             var screen = targetWindow == IntPtr.Zero
@@ -188,7 +190,7 @@ namespace AppOpening {
         void Tick(object sender, EventArgs args) {
             double now = elapsed.Elapsed.TotalSeconds;
             if (destination != IntPtr.Zero && !Native.IsWindowVisible(destination)) destination = IntPtr.Zero;
-            if (destination == IntPtr.Zero && !searching && now >= nextSearch) {
+            if (!introOnly && destination == IntPtr.Zero && !searching && now >= nextSearch) {
                 nextSearch = now + .55;
                 Locate();
             }

@@ -188,6 +188,12 @@ namespace AppOpening
         [STAThread]
         public static void Main(string[] args)
         {
+            if (args.Length == 2 && args[0] == "--intro")
+            {
+                try { StartFromShortcut(args[1]); }
+                catch (Exception ex) { MessageBox.Show(ex.Message, "开场秀"); }
+                return;
+            }
             if (args.Length == 1 && args[0] == "--observe") { Observer.Run(); return; }
             if (args.Length == 3 && args[0] == "--handoff")
             {
@@ -204,6 +210,39 @@ namespace AppOpening
                 if (first) new Application().Run(new Launcher());
                 else foreach (var other in Process.GetProcessesByName(Process.GetCurrentProcess().ProcessName)) using (other)
                             if (other.MainWindowTitle == "开场秀 · App Opening") Native.SetForegroundWindow(other.MainWindowHandle);
+            }
+        }
+
+        static void StartFromShortcut(string identity)
+        {
+            var p = Profiles.Read().Apps.FirstOrDefault(app =>
+                string.Equals(app.Identity, identity, StringComparison.OrdinalIgnoreCase));
+            if (p == null) throw new IOException("请先在开场秀配置中心添加这个应用，或使用应用的原快捷方式。");
+            var target = new Target(p);
+            bool first;
+            using (var guard = new Mutex(false, Observer.ManualLock(p), out first))
+            {
+                if (!first) return;
+                var existing = target.FindWindow();
+                if (existing != IntPtr.Zero)
+                {
+                    if (Native.IsIconic(existing)) Native.ShowWindowAsync(existing, 9);
+                    Native.SetForegroundWindow(existing);
+                    return;
+                }
+                if (File.Exists(p.MoviePath))
+                    new Playback(target, p.MoviePath, introOnly: true).ShowDialog();
+                // Keep the observer's existing manual-launch guard through asynchronous
+                // shell activation, so a late-created GUI is not treated as another launch.
+                var started = DateTime.UtcNow;
+                target.Launch();
+                if (p.Watch && p.CanWatch)
+                {
+                    var wait = Stopwatch.StartNew();
+                    while (wait.Elapsed < TimeSpan.FromSeconds(30) && target.FindWindow() == IntPtr.Zero)
+                        Thread.Sleep(150);
+                    Observer.RecordManualLaunch(p, started);
+                }
             }
         }
     }
