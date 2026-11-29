@@ -48,7 +48,10 @@ namespace AppOpening
             watch.Margin = new Thickness(0, 16, 0, 12); editor.Children.Add(watch);
             var actions = new StackPanel { Orientation = Orientation.Horizontal };
             actions.Children.Add(ButtonFor("保存", delegate { Save(); })); actions.Children.Add(ButtonFor("启动", Launch));
-            editor.Children.Add(actions); editor.Children.Add(CreatorButton());
+            actions.Children.Add(ButtonFor("创建桌面启动图标", CreateDesktopShortcut));
+            editor.Children.Add(actions);
+            editor.Children.Add(new TextBlock { Text = "用创建的桌面图标启动，应用会在动画播放期间打开。", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 4, 4, 0) });
+            editor.Children.Add(CreatorButton());
             apps.SelectionChanged += delegate
             {
                 if (updating) return;
@@ -185,6 +188,12 @@ namespace AppOpening
             try { target.Launch(); animation.Show(); } catch { manual.Dispose(); throw; }
             Close();
         }
+        void CreateDesktopShortcut()
+        {
+            if (!Save()) return;
+            var file = current.CreateShortcut(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
+            MessageBox.Show(this, "以后请双击桌面上的「" + Path.GetFileNameWithoutExtension(file) + "」。", "桌面启动图标已就绪");
+        }
         [STAThread]
         public static void Main(string[] args)
         {
@@ -223,19 +232,35 @@ namespace AppOpening
             using (var guard = new Mutex(false, Observer.ManualLock(p), out first))
             {
                 if (!first) return;
-                var existing = target.FindWindow();
+                bool trackWindow = p.CanWatch || p.Web;
+                var existing = trackWindow ? target.FindWindow() : IntPtr.Zero;
                 if (existing != IntPtr.Zero)
                 {
                     if (Native.IsIconic(existing)) Native.ShowWindowAsync(existing, 9);
                     Native.SetForegroundWindow(existing);
                     return;
                 }
-                if (File.Exists(p.MoviePath))
-                    new Playback(target, p.MoviePath, introOnly: true).ShowDialog();
-                // Keep the observer's existing manual-launch guard through asynchronous
-                // shell activation, so a late-created GUI is not treated as another launch.
                 var started = DateTime.UtcNow;
-                target.Launch();
+                bool attempted = false;
+                Action launchOnce = delegate
+                {
+                    if (attempted) return;
+                    attempted = true;
+                    target.Launch();
+                };
+                if (File.Exists(p.MoviePath))
+                {
+                    var playback = new Playback(target, p.MoviePath, waitForWindow: trackWindow);
+                    Exception failure = null;
+                    playback.ContentRendered += delegate
+                    {
+                        try { launchOnce(); }
+                        catch (Exception ex) { failure = ex; playback.Close(); }
+                    };
+                    playback.ShowDialog();
+                    if (failure != null) throw new IOException("启动应用失败：" + failure.Message, failure);
+                }
+                launchOnce(); // Also launch if the intro is skipped before its first render.
                 if (p.Watch && p.CanWatch)
                 {
                     var wait = Stopwatch.StartNew();

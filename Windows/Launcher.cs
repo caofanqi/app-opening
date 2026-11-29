@@ -120,18 +120,18 @@ namespace AppOpening {
         readonly DispatcherTimer timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(25) };
         readonly Stopwatch elapsed = new Stopwatch();
         readonly Target target;
-        readonly bool introOnly;
+        readonly bool waitForWindow;
         readonly Button skip = new Button { Content = "跳过  Esc", Padding = new Thickness(14,5,14,5),
             Margin = new Thickness(16), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };
         IntPtr hwnd, destination;
         int destinationPid;
-        bool searching, closed, fading;
+        bool searching, closed, fading, mediaEnded;
         double nextSearch, fadeStarted, fadeLength;
         const double Tail = 1.25;
 
-        internal Playback(Target target, string movie, IntPtr targetWindow = default(IntPtr), bool introOnly = false) {
+        internal Playback(Target target, string movie, IntPtr targetWindow = default(IntPtr), bool waitForWindow = false) {
             this.target = target;
-            this.introOnly = introOnly;
+            this.waitForWindow = waitForWindow;
             WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize;
             Topmost = true; Background = Brushes.Black;
             var screen = targetWindow == IntPtr.Zero
@@ -158,7 +158,7 @@ namespace AppOpening {
                 if (e.Key == System.Windows.Input.Key.Escape) { e.Handled = true; Finish(); }
             };
             media.MediaFailed += delegate { if (!closed) { Finish(); MessageBox.Show("无法播放动画，请检查系统媒体组件和随包 MP4。", "App Opening"); } };
-            media.MediaEnded += delegate { if (!fading && !closed) BeginFade(.35); };
+            media.MediaEnded += delegate { mediaEnded = true; };
             Loaded += delegate {
                 hwnd = new WindowInteropHelper(this).Handle;
                 elapsed.Start(); media.Open(new Uri(movie)); media.Play(); timer.Start();
@@ -175,7 +175,7 @@ namespace AppOpening {
                     Native.GetWindowThreadProcessId(found, out destinationPid);
                     destination = found;
                     if (Native.IsIconic(found)) Native.ShowWindowAsync(found, 9);
-                    FocusTarget();
+                    if (!waitForWindow) FocusTarget();
                 }
             } catch (System.Management.ManagementException) {} catch (UnauthorizedAccessException) {}
             finally { searching = false; }
@@ -190,7 +190,7 @@ namespace AppOpening {
         void Tick(object sender, EventArgs args) {
             double now = elapsed.Elapsed.TotalSeconds;
             if (destination != IntPtr.Zero && !Native.IsWindowVisible(destination)) destination = IntPtr.Zero;
-            if (!introOnly && destination == IntPtr.Zero && !searching && now >= nextSearch) {
+            if (destination == IntPtr.Zero && !searching && now >= nextSearch) {
                 nextSearch = now + .55;
                 Locate();
             }
@@ -207,7 +207,12 @@ namespace AppOpening {
             }
             bool atTail = media.NaturalDuration.HasTimeSpan &&
                 media.Position >= media.NaturalDuration.TimeSpan - TimeSpan.FromSeconds(Tail);
-            if (atTail) BeginFade(Tail);
+            if (waitForWindow && destination == IntPtr.Zero && now < 30 && (atTail || mediaEnded)) {
+                if (mediaEnded) skip.Content = "正在等待应用窗口 · 跳过 Esc";
+                return;
+            }
+            if (mediaEnded) BeginFade(.35);
+            else if (atTail) BeginFade(Tail);
             else if (!media.NaturalDuration.HasTimeSpan && now >= 30) BeginFade(.35);
         }
 
