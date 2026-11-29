@@ -53,7 +53,7 @@
 | git-cmd 单次播放 | 用 runner 安装的 Git for Windows 的 `git-cmd.exe` 实测。冷启动产生一个播放窗口；播放中再次启动 git-cmd，再点跳过，原目标仍在，随后两秒内检查时没有额外播放器。普通 GUI 应用的手动启动去重、预览和最后一组监听关闭检查也通过。 |
 | 用户桌面待验 | 请 Windows 上的 Codex 用真实 FinalShell 4.6.5 原图标验证冷启动、帮助窗切换、退出重开及焦点交接，同时用 git-cmd 做对照。 |
 
-[Windows 桌面自动回归记录](https://github.com/caofanqi/app-opening/actions/runs/46264833857) · [Windows Codex 复测任务单与固定下载入口](windows-finalshell-retest.md)
+[Windows 桌面自动回归记录](https://github.com/caofanqi/app-opening/actions/runs/46264833857) · [Windows Codex 兼容性修复任务单与基线包](windows-finalshell-retest.md)
 
 ### Windows 10 22H2 x64 桌面（原测试版 `v0.1.0-beta.1`，部分通过）
 
