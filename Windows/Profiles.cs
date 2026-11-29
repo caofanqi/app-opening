@@ -15,7 +15,9 @@ namespace AppOpening
         public string Movie = "gemini-classic";
         public bool Watch, Web, ManualOnly;
         public long WatchFromUtc;
-        public bool CanWatch { get { return !Web && !ManualOnly && string.IsNullOrEmpty(StoreId) && string.IsNullOrEmpty(Arguments); } }
+        // The packaged ChatGPT desktop client owns its top-level window directly.
+        internal bool IsPackagedChatGPT { get { return string.Equals(StoreId, "OpenAI.Codex_2p2nqsd0c76g0!App", StringComparison.OrdinalIgnoreCase); } }
+        public bool CanWatch { get { return !Web && !ManualOnly && (string.IsNullOrEmpty(StoreId) || IsPackagedChatGPT) && string.IsNullOrEmpty(Arguments); } }
         public string Identity { get { return StoreId ?? (Exe + (Web ? "|gemini-web" : "")); } }
         public string MoviePath
         {

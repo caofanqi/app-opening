@@ -41,8 +41,16 @@ namespace AppOpening
         // Called on a worker thread. Match the executable and (for Edge) our private app profile.
         internal IntPtr FindWindow()
         {
-            if (string.IsNullOrEmpty(Exe)) return IntPtr.Zero;
+            if (string.IsNullOrEmpty(Exe) && !definition.IsPackagedChatGPT) return IntPtr.Zero;
             var ids = new HashSet<int>();
+            if (definition.IsPackagedChatGPT)
+            {
+                // Child programs can inherit a package identity. Only the client's own
+                // process may supply its window, including during a PID-bound handoff.
+                foreach (var process in Process.GetProcessesByName("ChatGPT")) using (process)
+                    if ((sourcePid == 0 || process.Id == sourcePid) && Native.HasAppId(process.Id, definition.StoreId))
+                        ids.Add(process.Id);
+            }
             if (profile != null)
             {
                 using (var query = new ManagementObjectSearcher("SELECT ProcessId,ExecutablePath,CommandLine FROM Win32_Process WHERE Name='msedge.exe'"))
@@ -60,7 +68,7 @@ namespace AppOpening
             // FinalShell 4.x starts its GUI in its bundled JVM. Track the GUI process
             // for the whole session, even if the launcher exits or the help window opens.
             bool finalShellJvm = false;
-            if (profile == null)
+            if (profile == null && !definition.IsPackagedChatGPT)
             {
                 if (String.Equals(Path.GetFileName(Exe), "finalshell.exe", StringComparison.OrdinalIgnoreCase))
                 {
@@ -115,6 +123,22 @@ namespace AppOpening
 
     internal static class Native
     {
+        [DllImport("kernel32")]
+        static extern Microsoft.Win32.SafeHandles.SafeProcessHandle OpenProcess(uint access, bool inherit, int pid);
+        [DllImport("kernel32", CharSet = CharSet.Unicode, ExactSpelling = true)]
+        static extern int GetApplicationUserModelId(Microsoft.Win32.SafeHandles.SafeProcessHandle process, ref uint length, StringBuilder appId);
+        internal static bool HasAppId(int pid, string expected)
+        {
+            const uint queryLimitedInformation = 0x1000;
+            using (var process = OpenProcess(queryLimitedInformation, false, pid))
+            {
+                if (process.IsInvalid) return false;
+                var appId = new StringBuilder(expected.Length + 1);
+                uint length = (uint)appId.Capacity;
+                return GetApplicationUserModelId(process, ref length, appId) == 0 &&
+                    string.Equals(expected, appId.ToString(), StringComparison.OrdinalIgnoreCase);
+            }
+        }
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
         struct FileInfo
         {
