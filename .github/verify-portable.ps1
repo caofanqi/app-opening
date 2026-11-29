@@ -178,10 +178,13 @@ Stop-Process -Id $manualTarget.Id
 
 # Exercise the shortcut that configuration creates, with the observer still active.
 $makeLink = [AppOpening.Profile].GetMethod('CreateShortcut',[Reflection.BindingFlags]'NonPublic,Instance')
-$desktop = (New-Item -ItemType Directory (Join-Path $root 'Test desktop')).FullName
+$desktop = (New-Item -ItemType Directory (Join-Path $root '测试 Desktop')).FullName
 $intro = $makeLink.Invoke($settings.Apps[0], [object[]]@($desktop))
 if ($makeLink.Invoke($settings.Apps[0], [object[]]@($desktop)) -ne $intro) { throw 'Duplicate desktop shortcut.' }
-$lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($intro)
+# Inspect a byte-identical copy via an independent reader with an ASCII file name.
+$inspect = Join-Path $root 'inspect.lnk'
+Copy-Item -LiteralPath $intro -Destination $inspect
+$lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($inspect)
 if ($lnk.TargetPath -ne $exe -or $lnk.Arguments -ne ('--intro "' + $fixtureA + '"')) { throw 'Wrong shortcut destination.' }
 Start-Process -FilePath $intro
 $introWorker = Wait-For 'shortcut playback process' {

@@ -21,25 +21,17 @@ namespace AppOpening
         public string Identity { get { return StoreId ?? (Exe + (Web ? "|gemini-web" : "")); } }
         internal string CreateShortcut(string desktop)
         {
-            var shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
             var name = string.Join("_", Name.Split(Path.GetInvalidFileNameChars())) + "（先播动画）";
             var arguments = "--intro \"" + Identity + "\"";
             for (int index = 1; ; index++)
             {
                 string file = Path.Combine(desktop, name + (index == 1 ? "" : " (" + index + ")") + ".lnk");
-                dynamic link = ((dynamic)shell).CreateShortcut(file);
                 if (File.Exists(file))
                 {
-                    if (string.Equals((string)link.TargetPath, Profiles.Program, StringComparison.OrdinalIgnoreCase) &&
-                        (string)link.Arguments == arguments) return file;
+                    if (DesktopShortcut.Matches(file, Profiles.Program, arguments)) return file;
                     continue;
                 }
-                link.TargetPath = Profiles.Program;
-                link.Arguments = arguments;
-                link.WorkingDirectory = Path.GetDirectoryName(Profiles.Program);
-                if (!string.IsNullOrEmpty(Exe)) link.IconLocation = Exe + ",0";
-                link.Description = "先显示动画，同时启动 " + Name;
-                link.Save();
+                DesktopShortcut.Save(file, Profiles.Program, arguments, Exe, "先显示动画，同时启动 " + Name);
                 return file;
             }
         }
