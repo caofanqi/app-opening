@@ -15,6 +15,15 @@
 
 Mac 测试包采用本地 ad hoc 签名，尚未公证。[本版验证记录](docs/compatibility.md)
 
+### Mac 首次打开
+
+1. 从上方发行页下载 DMG 和 `SHA256SUMS.txt`。在下载目录执行 `shasum -a 256 App-Opening-macOS-universal.dmg`，与清单中同名文件的值核对。两者一致后，打开 DMG，将 **App Opening** 拖入「应用程序」，再从「应用程序」双击它。
+2. 如果直接看到「开场秀 · App Opening」配置中心，安装就完成了。在 macOS 15.5 上，通过浏览器首次打开此测试版可能出现「未打开“App Opening.app”」，提示 Apple 无法验证它是否包含恶意软件。此时点 **「完成」**。
+3. 如果你信任这份测试版，打开 **系统设置 → 隐私与安全性**，向下找到「安全性」里的「已阻止“App Opening.app”以保护 Mac」，点旁边的 **「仍要打开」**。
+4. 在「打开“App Opening.app”？」确认框中再点一次 **「仍要打开」**，按系统提示使用管理员触控 ID 或管理员密码。其他 macOS 版本的确认按钮也可能叫「打开」。这项许可只针对这个 App。[Apple 官方操作说明](https://support.apple.com/zh-cn/102445)
+
+如果校验值不一致，或系统提示 App「已损坏」或「将损坏你的电脑」，请停止安装，重新核对发行包。
+
 ### 一句话发给 Agent
 
 > 请帮我安装开场秀（https://github.com/caofanqi/app-opening 或 https://gitee.com/bobbycao/app-opening），根据这台电脑的系统下载 README 中对应的安装包，用同一版本的 SHA256 清单校验，安装后打开配置中心。
